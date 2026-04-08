@@ -1,0 +1,26 @@
+# Project Issues & Loopholes
+
+## 1. Architectural Disconnect (Critical)
+- **Frontend vs Backend Mismatch**: The frontend (e.g., `CreateEvent.jsx`, `Admin.jsx`) uses in-memory state and mock data generation instead of calling the existing backend REST APIs. 
+- **Inconsistent Data Formats**: The backend generates 6-char hex event codes, while the frontend generates "EVT + 4 digits". Events created in the UI are NOT saved to the database.
+- **Mock Data**: The "Create Event" page generates random classrooms (`randomClassrooms`) instead of fetching real classroom data from the server.
+
+## 2. Security Vulnerabilities
+- **Frontend-Only Admin Auth**: The Admin login process in `Admin.jsx` is purely client-side logic. Anyone can bypass it by modifying the React state or accessing the route directly.
+- **Hardcoded Credentials**: Admin credentials (`admin123`) are hardcoded in the frontend source code.
+- **Missing API Authorization**: Backend routes (like `/create-event` and `/mark-class`) have no authentication. Anyone with the API endpoint can create events or mark classes as completed.
+- **No Rate Limiting**: The server is vulnerable to spamming of event creation and class marking.
+
+## 3. Data Persistence & Integrity
+- **In-Memory State**: Most of the application state (classrooms, current event) is local to the React component. Refreshing the browser deletes all progress.
+- **Validation Loopholes**: The backend `markClass` endpoint accepts any `classId` string without verifying if it exists in a "Class" master list.
+- **Cleanup Risk**: The `cleanupExpiredMarks` endpoint is manual and uses a `$nin` query which could become slow as the number of events grows.
+
+## 4. UI/UX Logical Flaws
+- **Duplicate Logic**: `generateEventCode` is implemented twice (once in frontend, once in backend) with different logic.
+- **No Error Handling for Collisions**: While the backend handles duplicate code collisions with a 409 error, the frontend does not have retry logic for this scenario.
+- **TTL Index behavior**: The `expiresAt` field in MongoDB handles auto-deletion, but since the frontend doesn't sync with the DB, users might see "Joined successfully" in a mock UI for an event that doesn't exist in the database.
+
+## 5. Scalability
+- **Limited Character Set**: Using 6-character hex for event codes limits the namespace. Alphanumeric (Base36/Base62) would be more robust.
+- **Duplicate Prevention**: The frontend `generateEventCode` has a much higher collision chance (only 9000 possibilities) than the backend.

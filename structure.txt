@@ -1,0 +1,54 @@
+# Desired Project Structure
+
+Please define the desired database and project structure below (models, relationships, or file organization). 
+
+**3. Updated Events Collection**
+
+```
+_id: ObjectId
+title: string
+description: string
+eventCode: string (unique)
+
+departmentId: ObjectId
+classroomId: ObjectId
+
+startTime: Date
+endTime: Date
+createdAt: Date
+```
+
+---
+
+**Attendance Count (Simple counter instead of participants)**
+
+```
+_id: ObjectId
+eventCode: string
+count: number
+```
+
+---
+
+**1. Departments Collection**
+
+```
+_id: ObjectId
+name: string
+code: string (unique)
+createdAt: Date
+```
+
+---
+
+**2. Classrooms Collection**
+
+```
+_id: ObjectId
+name: string
+building: string
+capacity: number
+departmentId: ObjectId
+createdAt: Date
+```
+
